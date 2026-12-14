@@ -2,26 +2,34 @@
 
 用 Go 原生執行檔將 Garmin Connect 資料存入本機 SQLite。一般同步使用 Personal API，不需要 Python、Go、額外安裝 SQLite 或瀏覽器。需要訓練準備度、負荷與比賽預測時，再執行獨立的進階同步。
 
-[下載最新版本](https://github.com/arthurhuang09/garmin-data-sync/releases/latest) · [所有版本](https://github.com/arthurhuang09/garmin-data-sync/releases) · [Agent Skill](skills/garmin-data-sync/SKILL.md)
+[下載與版本紀錄](https://github.com/arthurhuang09/garmin-data-sync/releases) · [Agent Skill](skills/garmin-data-sync/SKILL.md)
 
-如果 Releases 尚未列出正式版本，請等第一個版本上架後再安裝。
+[試用 v2.1.0-beta.1](https://github.com/arthurhuang09/garmin-data-sync/releases/tag/v2.1.0-beta.1)。進階分析的登入與多因素驗證仍在測試，建議先用獨立資料庫，保留現有排程。
+
+這是非官方工具。請使用自己的 [Garmin Personal API Key](https://developer.garmin.com/gc-developer-program/personal/personal-faq/) 存取個人資料。同步會連線至 Garmin，資料庫和匯出檔保存在本機。回報問題時請勿附上金鑰、Cookie、驗證碼、資料庫或包含個人健康與位置資訊的檔案。
+
+## 授權
+
+執行檔可免費使用，作者保留核心原始碼和執行檔的權利。未經許可請勿重新包裝、再散布或販售。[執行檔使用條款](BINARY_LICENSE.md) · [第三方聲明](THIRD_PARTY_NOTICES.txt)
+
+[MIT 授權](LICENSE) 僅適用於 README 和 Agent Skill（含參考文件）。
 
 ## 交給 Agent 安裝
 
-把下面整段貼給能操作電腦的 Agent。它會安裝 CLI 和配套 skill。若已安裝舊版，請保留原有資料庫與排程。
+如需試用 Beta，請在提示開頭加上「指定安裝 v2.1.0-beta.1，允許這個測試版」。將下面整段貼給能操作電腦的 Agent。它會安裝 CLI 和配套 skill。若已安裝舊版，請保留原有資料庫與排程。
 
 ```text
 請在這台電腦為目前使用者安裝 arthurhuang09/garmin-data-sync 的 Go v2 執行檔和 garmin-data-sync skill。
-1. 偵測 macOS 或 Windows 及原生 CPU 架構 arm64 或 amd64。查詢 https://github.com/arthurhuang09/garmin-data-sync/releases 最新正式版，記下確切版本。沒有正式版就停止。不要要求我貼 token。
-2. 從同一個 Release 下載對應的 garmin-data-sync-darwin-{arch} 或 garmin-data-sync-windows-{arch}.exe、garmin-data-sync-skill.zip 和 SHA256SUMS 到暫存目錄。依 SHA256SUMS 核對兩個檔案的 SHA-256。缺檔、重複項目或校驗失敗就停止。解壓前確認 ZIP 只含 garmin-data-sync/SKILL.md 與 garmin-data-sync/references/operations.md。
-3. 只安裝符合這台電腦的執行檔。macOS 放到 ~/.local/bin/garmin-data-sync 並賦予執行權限，Windows 放到 %LOCALAPPDATA%\Programs\garmin-data-sync\garmin-data-sync.exe。必要時僅將安裝目錄加到目前使用者的 PATH。不要停用系統安全機制。
+1. 偵測 macOS 或 Windows 及原生 CPU 架構 arm64 或 amd64。查詢 https://github.com/arthurhuang09/garmin-data-sync/releases 。若我明確指定測試版，僅使用該版本，否則只選最新正式版。找不到符合條件的版本就停止。記下確切版本。不要要求我貼 token。
+2. 從同一個 Release 下載對應的 garmin-data-sync-darwin-{arch} 或 garmin-data-sync-windows-{arch}.exe、garmin-data-sync-skill.zip、LICENSE、BINARY_LICENSE.md、THIRD_PARTY_NOTICES.txt 和 SHA256SUMS 到暫存目錄。依 SHA256SUMS 核對其餘五個檔案的 SHA-256。缺檔、重複項目或校驗失敗就停止。解壓前確認 ZIP 只含 garmin-data-sync/LICENSE、garmin-data-sync/SKILL.md 與 garmin-data-sync/references/operations.md。
+3. 把 BINARY_LICENSE.md 和 THIRD_PARTY_NOTICES.txt 一併保存在使用者的 garmin-data-sync 文件目錄。只安裝符合這台電腦的執行檔。macOS 放到 ~/.local/bin/garmin-data-sync 並賦予執行權限，Windows 放到 %LOCALAPPDATA%\Programs\garmin-data-sync\garmin-data-sync.exe。必要時僅將安裝目錄加到目前使用者的 PATH。不要停用系統安全機制。
 4. 將解壓後的 garmin-data-sync 整個目錄（含 references）裝到目前 Agent 的使用者技能目錄。Codex 使用 $CODEX_HOME/skills，未設定時使用家目錄下的 .codex/skills。若已有同名程式或 skill，先比對版本與內容。若會覆蓋舊版、客製內容或影響現有排程，將新版本放到獨立的暫存目錄並回報衝突，不要自行替換。
 5. 用絕對路徑執行 --version、sync --help、advanced sync --help、browser --help，確認版本與 Release 一致且 SKILL.md 及 references/operations.md 可讀。告訴我安裝路徑、版本、是否需重新開啟終端或 Agent，以及我接下來要執行的 config set-api-key 完整指令。不要讀取或索取金鑰、登入、同步、建立排程或改動任何既有資料庫。
 ```
 
 ## 手動安裝
 
-從 [Releases](https://github.com/arthurhuang09/garmin-data-sync/releases) 選取符合平台的執行檔，並下載同一版本的 `SHA256SUMS` 核對 SHA-256。建議放在只有自己能存取的目錄，每個 Garmin 帳號使用獨立的資料庫。CI 執行檔未經 Apple 公證或 Windows 發行簽章。
+從 [Releases](https://github.com/arthurhuang09/garmin-data-sync/releases) 選取符合平台的執行檔，一併下載 `BINARY_LICENSE.md` 和 `THIRD_PARTY_NOTICES.txt`，使用同一版本的 `SHA256SUMS` 核對 SHA-256。建議放在只有自己能存取的目錄，每個 Garmin 帳號使用獨立的資料庫。CI 執行檔未經 Apple 公證或 Windows 發行簽章。
 
 | 平台 | 執行檔 |
 |---|---|
