@@ -4,7 +4,7 @@
 
 [下載與版本紀錄](https://github.com/arthurhuang09/garmin-data-sync/releases) · [Agent Skill](skills/garmin-data-sync/SKILL.md)
 
-[試用 v2.1.0-beta.1](https://github.com/arthurhuang09/garmin-data-sync/releases/tag/v2.1.0-beta.1)。進階分析的登入與多因素驗證仍在測試，建議先用獨立資料庫，保留現有排程。
+[下載 v2.1.1 正式版](https://github.com/arthurhuang09/garmin-data-sync/releases/tag/v2.1.1)。進階同步支援在專用 Chrome 視窗完成登入與多因素驗證。從舊版升級時，請先使用獨立的 v2 資料庫，保留既有排程。
 
 這是非官方工具。請使用自己的 [Garmin Personal API Key](https://developer.garmin.com/gc-developer-program/personal/personal-faq/) 存取個人資料。同步會連線至 Garmin，資料庫和匯出檔保存在本機。回報問題時請勿附上金鑰、Cookie、驗證碼、資料庫或包含個人健康與位置資訊的檔案。
 
@@ -16,7 +16,7 @@
 
 ## 交給 Agent 安裝
 
-如需試用 Beta，請在提示開頭加上「指定安裝 v2.1.0-beta.1，允許這個測試版」。將下面整段貼給能操作電腦的 Agent。它會安裝 CLI 和配套 skill。若已安裝舊版，請保留原有資料庫與排程。
+將下面整段貼給能操作電腦的 Agent。它會安裝 CLI 和配套 skill。若已安裝舊版，請保留原有資料庫與排程。
 
 ```text
 請在這台電腦為目前使用者安裝 arthurhuang09/garmin-data-sync 的 Go v2 執行檔和 garmin-data-sync skill。
@@ -96,7 +96,7 @@ garmin-data-sync fit rebuild --activity-id 123
 
 ### 首次登入與按需同步
 
-macOS 和 Windows 都只需要同一個執行檔與 Google Chrome。執行登入後，在專用視窗完成 Garmin 登入和多因素驗證，勾選保持登入。程式偵測到登入成功會自動關閉按需視窗。專用設定檔位於 `~/.garmin-data-sync/chrome-v2`，請勿與日常 Chrome 共用或複製到其他電腦。
+macOS 和 Windows 都只需要同一個執行檔與 Google Chrome。執行 `advanced login` 後，在一般 Chrome 專用視窗勾選保持登入，完成 Garmin 登入、網頁驗證與多因素驗證。看到 Garmin 首頁後，請在專用視窗完全退出 Chrome（macOS 按 ⌘Q，Windows 從選單選擇退出）。只關閉分頁可能讓程式繼續等待。程式會重新開啟專用設定檔，確認登入仍有效後自動關閉驗證視窗。若登入未保留，請確認有勾選保持登入。專用設定檔位於 `~/.garmin-data-sync/chrome-v2`，請勿與日常 Chrome 共用或複製到其他電腦。
 
 ```sh
 garmin-data-sync advanced login
@@ -116,7 +116,7 @@ garmin-data-sync advanced sync --days 1
 garmin-data-sync browser stop
 ```
 
-`browser start` 啟動背景程序，預設顯示 Chrome，沒有建立開機排程。`browser serve` 適合前景執行或由系統排程管理。已登入後可選用 `--headless`，網站可能要求額外驗證。確認狀態為 `ready` 再同步。遇到 `authentication_required` 或 `verification_required`，請在可見視窗完成 `advanced login`。若服務以無視窗模式執行，先停止服務，完成登入後再啟動。請勿自動重試驗證或在聊天中貼上憑證。
+`browser start` 啟動背景程序，預設顯示 Chrome，沒有建立開機排程。`browser serve` 適合前景執行或由系統排程管理。已登入後可選用 `--headless`，網站可能要求額外驗證。確認狀態為 `ready` 再同步。遇到 `authentication_required` 或 `verification_required`，請在可見視窗完成 `advanced login`。若常駐服務已占用設定檔且需要重新登入，請先執行 `browser stop`，完成 `advanced login` 後再依原設定啟動服務。請勿自動重試驗證或在聊天中貼上憑證。
 
 macOS 預設使用 `~/.garmin-data-sync/browser.sock`，Windows 使用目前帳號專用的 named pipe。只有指定 `advanced sync --socket PATH` 才會連到其他服務，例如舊版 macOS 的 `~/.garmin-browserd/browserd.sock`。
 
